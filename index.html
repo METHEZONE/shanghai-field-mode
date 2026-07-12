@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080908">
+  <meta name="color-scheme" content="dark">
+  <title>SHANGHAI // FIELD MODE</title>
+  <style>
+    :root{
+      --ink:#080908;
+      --ink-2:#101210;
+      --paper:#eeeDE7;
+      --muted:#92968e;
+      --line:#3c413b;
+      --lime:#ccff00;
+      --red:#ff2d1a;
+      --amber:#ffb800;
+      --cyan:#45d7ff;
+      --safe:#55e47a;
+      --max:1060px;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Apple SD Gothic Neo","Noto Sans KR","PingFang SC","Noto Sans SC","Microsoft YaHei","Liberation Mono",monospace;
+      --sans:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","PingFang SC","Noto Sans SC","Microsoft YaHei","Segoe UI",sans-serif;
+      --display:"Arial Narrow","Roboto Condensed","Impact","Arial Black",var(--sans);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--ink)}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at 18% 4%,rgba(204,255,0,.045),transparent 24rem),
+        radial-gradient(circle at 92% 34%,rgba(255,45,26,.04),transparent 28rem),
+        repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0,rgba(255,255,255,.015) 1px,transparent 1px,transparent 4px),
+        var(--ink);
+      color:var(--paper);
+      font-family:var(--sans);
+      line-height:1.55;
+      min-height:100vh;
+      padding-bottom:calc(92px + env(safe-area-inset-bottom));
+    }
+    button,input{font:inherit}
+    button,.option{touch-action:manipulation}
+    button,a{-webkit-tap-highlight-color:transparent}
+    a{color:inherit}
+    .shell{width:min(100%,var(--max));margin:0 auto}
+    .top{
+      padding:14px clamp(18px,4vw,42px) 0;
+      border-bottom:1px solid var(--line);
+    }
+    .status{
+      display:flex;justify-content:space-between;gap:18px;align-items:center;
+      font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);
+      padding:0 0 12px;border-bottom:1px solid var(--line);
+    }
+    .status strong{color:var(--lime);font-weight:700}
+    .hero{
+      display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:20px;
+      align-items:end;padding:24px 0 20px;
+    }
+    .hero h1{
+      margin:0;font-family:var(--display);font-size:clamp(52px,11vw,112px);
+      line-height:.82;letter-spacing:-.052em;text-transform:uppercase;font-stretch:condensed;
+      max-width:820px;
+    }
+    .hero h1 span{display:block}
+    .compass{
+      aspect-ratio:1;border:1px solid var(--line);display:grid;place-items:center;
+      position:relative;font-family:var(--mono);color:var(--muted);font-size:10px;text-align:center;
+    }
+    .compass:before,.compass:after{content:"";position:absolute;background:var(--line)}
+    .compass:before{width:60%;height:1px}
+    .compass:after{height:60%;width:1px}
+    .compass i{
+      position:relative;z-index:1;width:18px;height:18px;border:5px solid transparent;
+      border-bottom:14px solid var(--red);transform:translateY(-7px);filter:drop-shadow(0 0 8px rgba(255,45,26,.3));
+    }
+    .compass small{position:absolute;bottom:9px;z-index:2}
+    .date-line{
+      border-top:2px solid var(--red);padding:15px 0 12px;
+      display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+    }
+    .date-line strong{font-family:var(--mono);font-size:clamp(24px,5vw,42px);color:var(--lime)}
+    .date-line span{font-weight:800;font-size:clamp(20px,4vw,34px)}
+    .day-tabs{
+      display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:0 0 16px;position:relative;
+    }
+    .day-tabs:after{content:"";height:2px;background:var(--line);position:absolute;left:0;right:0;bottom:22px}
+    .day-tab{
+      border:0;background:transparent;color:#6d716c;position:relative;z-index:1;
+      padding:10px 3px 18px;font-family:var(--mono);font-weight:800;font-size:12px;cursor:pointer;
+    }
+    .day-tab:after{
+      content:"";position:absolute;bottom:0;left:50%;width:10px;height:10px;
+      border:2px solid var(--line);background:var(--ink);border-radius:50%;transform:translateX(-50%);
+    }
+    .day-tab.active{color:var(--lime)}
+    .day-tab.active:after{border-color:var(--lime);background:var(--lime);box-shadow:0 0 0 5px rgba(204,255,0,.08)}
+    .alert{
+      width:100%;background:var(--red);color:#090909;
+      padding:12px clamp(18px,4vw,42px);font-weight:900;
+    }
+    .alert .shell{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+    .alert strong{font-family:var(--display);font-size:clamp(18px,3vw,27px);letter-spacing:.01em}
+    .alert span{font-size:12px;font-family:var(--mono);padding-top:4px;text-align:right}
+    .critical-grid{
+      display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);
+    }
+    .critical{
+      padding:13px clamp(18px,4vw,42px);border-right:1px solid var(--line);font-size:12px;
+      display:flex;gap:10px;align-items:flex-start;
+    }
+    .critical:last-child{border-right:0}
+    .critical b{font-family:var(--mono);color:var(--lime);white-space:nowrap}
+    .critical.danger b{color:var(--red)}
+    .subnav{
+      position:sticky;top:0;z-index:20;background:rgba(8,9,8,.94);backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--line);display:flex;overflow:auto;
+      padding:0 clamp(18px,4vw,42px);
+    }
+    .subnav button{
+      min-width:max-content;border:0;background:none;color:var(--muted);cursor:pointer;
+      font-family:var(--mono);font-weight:800;font-size:12px;letter-spacing:.08em;
+      padding:15px 18px 12px;border-bottom:3px solid transparent;
+    }
+    .subnav button:first-child{padding-left:0}
+    .subnav button.active{color:var(--paper);border-color:var(--lime)}
+    main{padding:0 clamp(18px,4vw,42px)}
+    .view{display:none;padding:24px 0 36px}
+    .view.active{display:block}
+    .day-panel{display:none}
+    .day-panel.active{display:block}
+    .section-head{
+      display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+      margin:0 0 18px;padding-bottom:11px;border-bottom:1px solid var(--line);
+    }
+    .section-head h2{
+      margin:0;font-family:var(--display);font-size:clamp(31px,7vw,62px);line-height:.94;
+      letter-spacing:-.035em;text-transform:uppercase;
+    }
+    .section-head h2 em{font-style:normal;color:var(--lime)}
+    .section-head .meta{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:right}
+    .thesis{
+      font-size:clamp(17px,3vw,23px);font-weight:780;line-height:1.45;
+      max-width:760px;margin:0 0 22px;
+    }
+    .thesis mark{background:var(--lime);color:var(--ink);padding:0 .2em}
+    .weather-switch{
+      display:flex;gap:12px;align-items:center;border:1px solid var(--line);padding:11px 13px;
+      margin-bottom:22px;font-family:var(--mono);font-size:11px;color:var(--muted);
+    }
+    .weather-switch button{
+      margin-left:auto;background:transparent;border:1px solid var(--red);color:var(--red);
+      padding:7px 9px;cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:800;
+    }
+    .weather-switch button.on{background:var(--red);color:var(--ink)}
+    .storm-note{
+      display:none;border-left:5px solid var(--red);padding:11px 14px;margin:-10px 0 22px;
+      background:rgba(255,45,26,.08);font-size:13px;
+    }
+    .storm-note.show{display:block}
+    .timeline{margin:0 0 25px;position:relative}
+    .timeline:before{
+      content:"";position:absolute;left:75px;top:18px;bottom:18px;width:2px;
+      background:linear-gradient(var(--red) 0 16%,var(--lime) 16% 100%);
+    }
+    .stop{
+      display:grid;grid-template-columns:58px 34px minmax(0,1fr) auto;gap:9px;align-items:start;
+      padding:14px 0;border-bottom:1px solid var(--line);position:relative;
+    }
+    .stop time{font-family:var(--mono);font-weight:900;font-size:14px;color:var(--paper);padding-top:2px}
+    .stop.key time{color:var(--lime)}
+    .dot{
+      width:15px;height:15px;margin:3px auto 0;border:3px solid var(--paper);
+      border-radius:50%;background:var(--ink);position:relative;z-index:2;
+    }
+    .stop.key .dot{border-color:var(--lime);box-shadow:0 0 0 5px rgba(204,255,0,.1)}
+    .stop.alert-stop .dot{border-color:var(--red)}
+    .stop h3{font-size:16px;margin:0 0 3px;line-height:1.25}
+    .stop.key h3{color:var(--lime)}
+    .stop p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+    .stop .move{font-family:var(--mono);color:#777c75;font-size:10px;margin-top:5px}
+    .copy{
+      border:1px solid #72766f;background:transparent;color:var(--paper);font-family:var(--mono);
+      font-size:9px;font-weight:800;padding:8px 9px;cursor:pointer;white-space:nowrap;
+    }
+    .copy:hover,.copy:focus-visible{border-color:var(--lime);color:var(--lime)}
+    .stop.key .copy{border-color:var(--lime);color:var(--lime)}
+    .options{margin:8px 0 24px;border-top:1px solid var(--line)}
+    .option{
+      display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;
+      padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;
+    }
+    .option .letter{
+      width:28px;height:28px;border:2px solid var(--lime);display:grid;place-items:center;
+      color:var(--lime);font-family:var(--mono);font-weight:900;
+    }
+    .option h4{margin:0;font-size:13px;line-height:1.25}
+    .option p{margin:3px 0 0;color:var(--muted);font-size:11px}
+    .option .price{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:right}
+    .option.selected{background:linear-gradient(90deg,rgba(204,255,0,.09),transparent);padding-left:8px}
+    .option.selected h4{color:var(--lime)}
+    .option:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+    .field-mission{
+      border:1px solid var(--line);padding:16px;display:grid;grid-template-columns:38px 1fr;gap:12px;
+      margin:0 0 22px;background:rgba(255,255,255,.015);
+    }
+    .field-mission .num{font-family:var(--display);font-size:34px;line-height:1;color:var(--red)}
+    .field-mission h3{margin:0 0 5px;font-size:14px}
+    .field-mission p{margin:0;font-size:12px;color:var(--muted)}
+    .truth{
+      border-left:4px solid var(--amber);padding:12px 14px;background:rgba(255,184,0,.06);
+      font-size:12px;margin:0 0 22px;
+    }
+    .truth strong{color:var(--amber)}
+    .source-row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 0}
+    .source-row a{
+      font-family:var(--mono);font-size:9px;color:var(--muted);text-decoration:none;
+      border-bottom:1px solid var(--line);padding:3px 0;
+    }
+    .source-row a:hover{color:var(--lime)}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .info-block{border-top:3px solid var(--paper);padding:13px 0 20px}
+    .info-block.lime{border-color:var(--lime)}
+    .info-block.red{border-color:var(--red)}
+    .info-block h3{font-family:var(--mono);font-size:12px;margin:0 0 8px;color:var(--paper)}
+    .info-block p,.info-block li{font-size:12px;color:var(--muted)}
+    .info-block ul{padding-left:17px;margin:8px 0}
+    .info-block strong{color:var(--paper)}
+    .deadline{
+      display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin-bottom:22px;
+    }
+    .deadline div{padding:12px;border-right:1px solid var(--line)}
+    .deadline div:last-child{border:0}
+    .deadline b{display:block;font-family:var(--mono);font-size:11px;color:var(--lime);margin-bottom:4px}
+    .deadline span{font-size:10px;color:var(--muted)}
+    .food-list{border-top:1px solid var(--line)}
+    details.food{border-bottom:1px solid var(--line)}
+    details.food summary{
+      list-style:none;display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;
+      padding:15px 0;cursor:pointer;align-items:center;
+    }
+    details.food summary::-webkit-details-marker{display:none}
+    .food .dish{font-family:var(--mono);font-size:10px;color:var(--lime)}
+    .food h3{margin:0;font-size:14px}
+    .food .cost{font-family:var(--mono);font-size:10px;color:var(--muted)}
+    .food-body{padding:0 0 16px 82px;display:grid;grid-template-columns:1fr auto;gap:10px}
+    .food-body p{font-size:12px;color:var(--muted);margin:0}
+    .food-body b{color:var(--paper)}
+    .filter{
+      width:100%;background:transparent;border:1px solid var(--line);color:var(--paper);
+      padding:12px 13px;margin:0 0 16px;font-family:var(--mono);font-size:12px;
+    }
+    .map-list{border-top:1px solid var(--line)}
+    .map-row{
+      display:grid;grid-template-columns:82px minmax(0,1fr) auto auto;gap:9px;align-items:center;
+      border-bottom:1px solid var(--line);padding:11px 0;
+    }
+    .map-row .tag{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase}
+    .map-row .term{font-size:12px;overflow-wrap:anywhere}
+    .amap{
+      border:1px solid var(--lime);background:var(--lime);color:var(--ink);font-family:var(--mono);
+      font-size:9px;font-weight:900;padding:8px 9px;cursor:pointer;white-space:nowrap;
+    }
+    .checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:22px}
+    .check{
+      background:var(--ink);padding:13px;display:flex;gap:10px;align-items:flex-start;font-size:12px;cursor:pointer;
+    }
+    .check input{accent-color:var(--lime);margin-top:3px}
+    .check.done{color:#73776f;text-decoration:line-through}
+    .phrase{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+    .phrase b{display:block;font-size:14px;margin-bottom:3px}
+    .phrase span{display:block;color:var(--muted);font-size:11px}
+    .safety{
+      border:1px solid var(--red);padding:16px;margin:22px 0;background:rgba(255,45,26,.045);
+    }
+    .safety h3{margin:0 0 10px;color:var(--red);font-family:var(--mono);font-size:13px}
+    .safety p{margin:7px 0;font-size:12px}
+    .budget-head{
+      display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end;padding-bottom:16px;border-bottom:1px solid var(--line);
+    }
+    .budget-head .grand{font-family:var(--display);font-size:clamp(42px,10vw,88px);line-height:.9;color:var(--lime)}
+    .budget-head .label{font-family:var(--mono);font-size:10px;color:var(--muted)}
+    .budget-head .krw{text-align:right;font-family:var(--mono);font-size:13px}
+    .preset-row{display:flex;gap:8px;margin:18px 0;overflow:auto}
+    .preset{
+      border:1px solid var(--line);background:transparent;color:var(--muted);font-family:var(--mono);
+      padding:8px 10px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;
+    }
+    .preset.active{border-color:var(--lime);color:var(--lime)}
+    .budget-controls{border-top:1px solid var(--line)}
+    .budget-row{
+      display:grid;grid-template-columns:130px minmax(120px,1fr) 96px;gap:14px;align-items:center;
+      padding:12px 0;border-bottom:1px solid var(--line);
+    }
+    .budget-row label{font-size:12px}
+    .budget-row small{display:block;color:var(--muted);font-size:9px;font-family:var(--mono)}
+    input[type=range]{width:100%;accent-color:var(--lime)}
+    input[type=number],select{
+      width:100%;background:var(--ink);border:1px solid var(--line);color:var(--paper);
+      padding:8px;font-family:var(--mono);font-size:11px;
+    }
+    .budget-value{text-align:right;font-family:var(--mono);font-size:11px;color:var(--lime)}
+    .budget-summary{
+      display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin-top:22px;
+    }
+    .budget-summary div{padding:13px;border-right:1px solid var(--line)}
+    .budget-summary div:last-child{border:0}
+    .budget-summary span{display:block;font-size:9px;color:var(--muted);font-family:var(--mono);margin-bottom:4px}
+    .budget-summary b{font-size:15px;font-family:var(--mono)}
+    .receipt{
+      margin-top:18px;padding:16px;border:1px dashed #62675f;font-family:var(--mono);font-size:10px;color:var(--muted);
+    }
+    .receipt strong{color:var(--paper)}
+    .fixed-actions{
+      position:fixed;z-index:30;left:0;right:0;bottom:0;background:rgba(8,9,8,.96);
+      backdrop-filter:blur(16px);border-top:1px solid var(--line);
+      padding:10px max(14px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-right));
+    }
+    .action-inner{width:min(100%,var(--max));margin:auto;display:grid;grid-template-columns:1.55fr 1fr;gap:10px}
+    .action{
+      border:2px solid var(--lime);background:var(--lime);color:var(--ink);font-family:var(--display);
+      font-size:16px;font-weight:900;letter-spacing:.05em;padding:12px;cursor:pointer;text-align:left;
+    }
+    .action.secondary{background:transparent;color:var(--red);border-color:var(--red)}
+    .toast{
+      position:fixed;z-index:60;left:50%;bottom:105px;transform:translate(-50%,20px);
+      background:var(--paper);color:var(--ink);padding:9px 13px;font-family:var(--mono);
+      font-size:10px;font-weight:900;opacity:0;pointer-events:none;transition:.2s;
+    }
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .no-show{display:none!important}
+    @media (min-width:760px){
+      .hero{grid-template-columns:minmax(0,1fr) 150px}
+      .day-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.6fr);gap:32px}
+      .day-side{border-left:1px solid var(--line);padding-left:24px}
+      .options{margin-top:0}
+      .fixed-actions .action-inner{grid-template-columns:260px 180px;justify-content:end}
+    }
+    @media (max-width:640px){
+      .hero{grid-template-columns:minmax(0,1fr) 78px;gap:12px;padding-top:20px}
+      .compass{align-self:start;margin-top:6px}
+      .hero h1{font-size:11.8vw;letter-spacing:-.065em;white-space:nowrap}
+      .subnav{padding:0 8px;overflow:hidden}
+      .subnav button{flex:1;min-width:0;padding:13px 3px 10px;font-size:9px;letter-spacing:0;white-space:nowrap}
+      .subnav button:first-child{padding-left:3px}
+      .critical-grid,.grid-2,.grid-3{grid-template-columns:1fr}
+      .critical{border-right:0;border-bottom:1px solid var(--line)}
+      .critical:last-child{border-bottom:0}
+      .stop{grid-template-columns:52px 28px minmax(0,1fr)}
+      .stop .copy{grid-column:3;justify-self:start;margin-top:5px}
+      .option{min-height:70px;padding-top:15px;padding-bottom:15px}
+      .timeline:before{left:65px}
+      .deadline{grid-template-columns:1fr}
+      .deadline div{border-right:0;border-bottom:1px solid var(--line)}
+      .checklist{grid-template-columns:1fr}
+      .map-row{grid-template-columns:62px minmax(0,1fr) auto}
+      .map-row .amap{grid-column:2/4;justify-self:start}
+      .budget-row{grid-template-columns:104px minmax(90px,1fr) 72px;gap:10px}
+      .budget-summary{grid-template-columns:1fr}
+      .budget-summary div{border-right:0;border-bottom:1px solid var(--line)}
+      .food-body{padding-left:0}
+    }
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast{transition:none}}
+    @media print{
+      body{padding:0;background:#fff;color:#111}.top,.subnav,.fixed-actions,.alert,.critical-grid{display:none}
+      .view{display:block!important}.day-panel{display:block!important;page-break-after:always}
+      main{padding:0}.copy,.amap,.weather-switch{display:none}.timeline:before{background:#111}
+    }
+  </style>
+</head>
+<body>
+  <header class="top shell">
+    <div class="status">
+      <span><strong>LIVE PLAN</strong> · 2026.07.11—15</span>
+      <span>SHA 28° · CNY≈₩222</span>
+    </div>
+    <div class="hero">
+      <h1><span>SHANGHAI //</span><span>FIELD MODE</span></h1>
+      <div class="compass" aria-hidden="true"><i></i><small>31.23°N<br>121.47°E</small></div>
+    </div>
+    <div class="date-line">
+      <strong id="heroDate">7.11 SAT</strong>
+      <span id="heroTitle">도착과 폭발</span>
+    </div>
+    <div class="day-tabs" role="tablist" aria-label="여행 날짜">
+      <button class="day-tab active" data-day="11" role="tab">7.11<br>SAT</button>
+      <button class="day-tab" data-day="12" role="tab">7.12<br>SUN</button>
+      <button class="day-tab" data-day="13" role="tab">7.13<br>MON</button>
+      <button class="day-tab" data-day="14" role="tab">7.14<br>TUE</button>
+      <button class="day-tab" data-day="15" role="tab">7.15<br>QD</button>
+    </div>
+  </header>
+
+  <div class="alert">
+    <div class="shell">
+      <strong>⚠ 태풍 BAVI</strong>
+      <span>SC4610·SC4667 출발 전 운항 확인<br>7/12 돌풍 최대 70km/h 예보</span>
+    </div>
+  </div>
+  <div class="critical-grid shell">
+    <div class="critical danger"><b>3C ONLY</b><span>중국 국내선은 CCC 표시 없는 보조배터리 반입 금지. TAO↔SHA 둘 다 해당.</span></div>
+    <div class="critical"><b>NO ROOFTOP</b><span>오늘 HORIZON @ POP은 취소 확인. SYSTEM 옛 주소도 폐점 — 반드시 上海宾馆.</span></div>
+  </div>
+
+  <nav class="subnav shell" aria-label="가이드 섹션">
+    <button class="view-tab active" data-view="plan">01 // ROUTE</button>
+    <button class="view-tab" data-view="eat">02 // EAT</button>
+    <button class="view-tab" data-view="field">03 // FIELD KIT</button>
+    <button class="view-tab" data-view="budget">04 // BUDGET</button>
+  </nav>
+
+  <main class="shell">
+    <section class="view active" id="view-plan">
+      <article class="day-panel active" data-day-panel="11">
+        <div class="section-head">
+          <h2>SYSTEM → <em>POTENT</em></h2>
+          <div class="meta">SATURDAY<br>16:50—06:00</div>
+        </div>
+        <p class="thesis">첫날은 “큰 클럽” 하나가 아니라 <mark>오늘만 열리는 3룸 산업 팝업</mark>과 상하이 최상급 사운드를 연속으로 먹는다.</p>
+        <div class="weather-switch">
+          <span>STORM MODE · 실제 강풍/지연이면 눌러</span>
+          <button type="button" class="storm-toggle" data-target="storm11">OFF</button>
+        </div>
+        <div class="storm-note" id="storm11"><strong>지연 분기:</strong> 홍차오 출구가 18:00 이전이면 호텔→카메라. 18:00–19:00이면 카메라를 고집할 경우 짐을 들고 매장 직행. 19:00 이후면 카메라는 7/14로 옮기고 호텔→SYSTEM. 태풍으로 SYSTEM 취소 공지가 뜨면 INS 또는 POTENT 단독으로 전환.</div>
+        <div class="day-layout">
+          <div>
+            <div class="timeline">
+              <div class="stop alert-stop">
+                <time>16:50</time><span class="dot"></span>
+                <div><h3>SHA 홍차오 T2 도착</h3><p>수하물 포함 17:20 전후 출구 목표. 태풍 때문에 실제 운항부터 확인.</p><div class="move">택시/DiDi 40–70분 · ¥70–100</div></div>
+                <button class="copy" data-copy="上海虹桥国际机场T2航站楼-到达">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>18:10</time><span class="dot"></span>
+                <div><h3>上海裕景大饭店 · 짐만 풀기</h3><p>浦东大道535号. 체크인 15분 상한. 호텔 스파·수영장은 현재 중단 공지.</p><div class="move">DiDi 25–35분 · ¥35–50</div></div>
+                <button class="copy" data-copy="上海裕景大饭店">고덕 복사</button>
+              </div>
+              <div class="stop key">
+                <time>18:50</time><span class="dot"></span>
+                <div><h3>Sisyphus · 빈티지 디카</h3><p>CCD·캠코더 전문. 토요일 21:00 마감. 평균 ¥558, 현장 테스트·한국어 안내.</p><div class="move">陕西南路188弄13号101室</div></div>
+                <button class="copy" data-copy="Sisyphus·西西弗斯相机商店">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>19:50</time><span class="dot"></span>
+                <div><h3>海金滋 · 본방 가정식</h3><p>葱烤大排 + 响油鳝丝/酱爆猪肝 + 채소. 2인 ¥130–190. 20:00 전 입점이 안전.</p><div class="move">도보 7–10분 · 进贤路240号</div></div>
+                <button class="copy" data-copy="海金滋(陕西南路店)">고덕 복사</button>
+              </div>
+              <div class="stop key">
+                <time>22:00</time><span class="dot"></span>
+                <div><h3>SYSTEM 3-ROOM POP-UP</h3><p>Sina XX / Öil Nature 외. e-sports arena를 산업·디스토피아 공간으로 사용. ¥158, 02:00 종료.</p><div class="move">목적지는 SYSTEM 아닌 上海宾馆</div></div>
+                <button class="copy" data-copy="上海宾馆">고덕 복사</button>
+              </div>
+              <div class="stop key">
+                <time>02:15</time><span class="dot"></span>
+                <div><h3>POTENT · JakoJako</h3><p>Berghain resident, dubby dance techno. ¥100–120. 정확한 세트타임은 @potent_club 당일 스토리 확인.</p><div class="move">DiDi 10–15분 · 淮海中路523号TX 3楼</div></div>
+                <button class="copy" data-copy="POTENT CLUB">고덕 복사</button>
+              </div>
+            </div>
+            <div class="truth"><strong>카메라 결제 전 6개:</strong> 렌즈 수납·줌·플래시·동영상·배터리실 부식·밝고 어두운 샷. 사진을 휴대폰으로 실제 전송하고, 카드/리더기/충전기 포함 여부와 교환기한을 영수증에 적어달라고 해.</div>
+          </div>
+          <aside class="day-side">
+            <div class="options" aria-label="7월 11일 선택지">
+              <div class="option selected" tabindex="0">
+                <span class="letter">A</span><div><h4>MUSIC + SPACE · SYSTEM→POTENT</h4><p>민 취향에 가장 정확. 오늘만 가능.</p></div><span class="price">¥258–278<br>+ drinks</span>
+              </div>
+              <div class="option" tabindex="0">
+                <span class="letter">B</span><div><h4>HUGE · INS新乐园→POTENT</h4><p>6층+ 밤의 놀이공원. 4F Dirty House.</p></div><span class="price">¥288<br>+ ¥100</span>
+              </div>
+              <div class="option" tabindex="0">
+                <span class="letter">C</span><div><h4>WEIRD LOCAL · BACKROOMS→REACTOR</h4><p>철거 전 병원 20개 진료실 + 2층 로컬 베이스.</p></div><span class="price">¥108<br>+ ¥118</span>
+              </div>
+            </div>
+            <div class="field-mission"><span class="num">01</span><div><h3>오늘의 여행 미션</h3><p>새 카메라로 “판매자가 가장 좋아하는 상하이 밤의 장소”를 한 문장 받아 적고, 첫 롤은 네온 대신 사람의 손을 찍기.</p></div></div>
+            <div class="info-block red">
+              <h3>LATE DINNER SWITCH</h3>
+              <p>海金滋가 마감이면 <strong>味香斋(雁荡路店)</strong>로 바로. 麻酱拌面 + 牛肉汤, 21:00 마감, POTENT/INS 바로 옆.</p>
+              <button class="copy" data-copy="味香斋(雁荡路店)">고덕 검색어 복사</button>
+            </div>
+            <div class="source-row">
+              <a href="https://www.smartshanghai.com/event/system-with-sina-xx-techno-hardcore-minimal-club-music" target="_blank" rel="noreferrer">SYSTEM LIVE</a>
+              <a href="https://www.smartshanghai.com/event/jakojako-techno-2026-07-11" target="_blank" rel="noreferrer">POTENT LIVE</a>
+              <a href="https://www.smartshanghai.com/venue/34375/sisyphus_camera_store" target="_blank" rel="noreferrer">CAMERA STORE</a>
+              <a href="https://www.sda.cn/dyflight/search.shtml" target="_blank" rel="noreferrer">SHANDONG STATUS</a>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="day-panel" data-day-panel="12">
+        <div class="section-head">
+          <h2>RECOVER / <em>CONNECT</em></h2>
+          <div class="meta">SUNDAY<br>BODY DECIDES</div>
+        </div>
+        <p class="thesis">오후 1시에 몸 상태를 보고 선택한다. <mark>회복도 여행이고, 사람을 만나는 것도 여행</mark>이다. 드론은 강풍 때문에 월요일로 미룬다.</p>
+        <div class="weather-switch"><span>STORM MODE · 일요일 최대 돌풍 70km/h</span><button type="button" class="storm-toggle on" data-target="storm12">ON</button></div>
+        <div class="storm-note show" id="storm12"><strong>실내 본선:</strong> 공원·루프톱·페리·드론은 당일 운영 확인 전 확정 금지. 우산보다 얇은 우비. 상하이 기상 경보가 주황/적색이거나 공원 폐쇄면 People’s Park와 ZUP 길가 공간을 삭제하고 漾·SPACE로 바로 들어간다.</div>
+        <div class="day-layout">
+          <div>
+            <div class="timeline">
+              <div class="stop">
+                <time>13:00</time><span class="dot"></span>
+                <div><h3>기상·몸 상태 체크</h3><p>물 500ml + 전해질 + 제대로 된 첫 끼. 수면이 5시간 미만이면 소셜 욕심 내지 않기.</p></div>
+                <button class="copy" data-copy="上海裕景大饭店">호텔 복사</button>
+              </div>
+              <div class="stop key">
+                <time>14:00</time><span class="dot"></span>
+                <div><h3>A · 漾·SPACE汤泉生活</h3><p>Eton 10–15분. 24시간, ¥299+, 목욕·한증·과일/음료·휴식. 마사지/식사/방은 별도.</p><div class="move">浦电路57号 · 5–6시간 권장</div></div>
+                <button class="copy" data-copy="漾·SPACE汤泉生活">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>14:00</time><span class="dot"></span>
+                <div><h3>B · Weekend Talkspace</h3><p>영어/중국어 교류, 음료 포함 사전 ¥40·현장 ¥50. 오늘 14:00–16:00 정확한 일정.</p><div class="move">南京西路399号明天广场3楼 机遇中心</div></div>
+                <button class="copy" data-copy="南京西路399号明天广场3楼机遇中心">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>16:30</time><span class="dot"></span>
+                <div><h3>HOUSE OF ZUP</h3><p>무료 Sunday session. house·disco·DnB, 피자와 길가 대화. 언어교환보다 자연스럽게 친구 만들기 좋음.</p><div class="move">陕西北路457号4幢101室 · ~21:00</div></div>
+                <button class="copy" data-copy="ZUP Pizza Bar">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>20:30</time><span class="dot"></span>
+                <div><h3>光明邨 · 상하이 여름 포장</h3><p>糟鸡·糟毛豆·糟带鱼·鲜肉月饼. 비싼 게 메뉴보다 7월의 실제 상하이 맛.</p><div class="move">淮海中路588号 · 매장/창구별 마감 확인</div></div>
+                <button class="copy" data-copy="光明邨大酒家(淮海中路总店)">고덕 복사</button>
+              </div>
+            </div>
+          </div>
+          <aside class="day-side">
+            <div class="options">
+              <div class="option selected" tabindex="0"><span class="letter">A</span><div><h4>RECOVERY BUNKER</h4><p>漾·SPACE 14:00–20:00 → 光明邨.</p></div><span class="price">¥350–450</span></div>
+              <div class="option" tabindex="0"><span class="letter">B</span><div><h4>SOCIAL SUNDAY</h4><p>Talkspace → ZUP → 늦은 로컬식.</p></div><span class="price">¥100–220</span></div>
+              <div class="option" tabindex="0"><span class="letter">C</span><div><h4>WEEKEND SHANGHAI</h4><p>인민공원 결혼시장·English Corner → ZUP.</p></div><span class="price">무료<br>날씨 조건</span></div>
+            </div>
+            <div class="field-mission"><span class="num">02</span><div><h3>오늘의 여행 미션</h3><p>Talkspace나 ZUP에서 중국인 한 명에게 “관광객에게 안 알려진 자기 동네 한 곳”을 묻고 WeChat을 교환하기. 난징루에서 먼저 다가오는 영어 연습/차 초대는 거절.</p></div></div>
+            <div class="source-row">
+              <a href="https://www.meetup.com/second-languages-communication-talkspace/events/rqwbstyjckbqb/" target="_blank" rel="noreferrer">TALKSPACE</a>
+              <a href="https://www.smartshanghai.com/event/house-of-zup-club-meets-kitchen-dnb-house-hip-hop-disco-2026-07-12" target="_blank" rel="noreferrer">HOUSE OF ZUP</a>
+              <a href="https://hk.trip.com/moments/poi-youngspace-hot-spring-hall-136463991/" target="_blank" rel="noreferrer">SPA 2026</a>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="day-panel" data-day-panel="13">
+        <div class="section-head">
+          <h2>FUTURE <em>LOGISTICS</em></h2>
+          <div class="meta">MONDAY<br>10:00—22:00</div>
+        </div>
+        <p class="thesis">짝퉁 지하도시 → 공중에서 떨어지는 점심 → 4층짜리 탕취안 → 주민 야식골목. <mark>오늘이 가장 중국에서만 가능한 날</mark>이다.</p>
+        <div class="weather-switch"><span>STORM MODE · 드론은 바람/뇌우 시 즉시 중단</span><button type="button" class="storm-toggle" data-target="storm13">OFF</button></div>
+        <div class="storm-note" id="storm13"><strong>드론 실패 대체:</strong> AP Plaza 바로 위의 리뉴얼된 上海科技馆 또는 여권만으로 입장 가능한 上海博物馆东馆 → 水裹·汤泉. 실패가 아니라 폭염·강풍에 맞춘 더 좋은 실내 루트다.</div>
+        <div class="day-layout">
+          <div>
+            <div class="timeline">
+              <div class="stop">
+                <time>09:30</time><span class="dot"></span>
+                <div><h3>Eton 체크아웃 → Radisson 짐 보관</h3><p>上海丽笙精选海仑宾馆, 南京东路505号. DiDi 20–35분/¥25–45.</p></div>
+                <button class="copy" data-copy="上海丽笙精选海仑宾馆">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>10:40</time><span class="dot"></span>
+                <div><h3>AP Plaza · 지하 짝퉁시장</h3><p>2026년 6월 재검증. 10:00–20:00. 구경이 본체; 첫 호가 10% 제시, 실제 상한 10–30%.</p><div class="move">Line 2 上海科技馆站 안</div></div>
+                <button class="copy" data-copy="亚太盛汇购物广场">고덕 복사</button>
+              </div>
+              <div class="stop key">
+                <time>12:30</time><span class="dot"></span>
+                <div><h3>美团 드론 점심</h3><p>황싱공원 중앙 공중투하함. 小杨生煎/鲜得来/霸王茶姬 등. 11:00–16:00가 안전.</p><div class="move">영업·기상·+86 번호 3개가 모두 맞아야 성공</div></div>
+                <button class="copy" data-copy="美团黄兴公园无人机空投柜">고덕 복사</button>
+              </div>
+              <div class="stop key">
+                <time>14:00</time><span class="dot"></span>
+                <div><h3>水裹·汤泉 · 대형 목욕도시</h3><p>24시간, 평균 ¥340/인. 목욕·한증·영화·캡슐·게임·무제한 과일/음료형.</p><div class="move">淞沪路111号 3–4F · 손목밴드 추가금 주의</div></div>
+                <button class="copy" data-copy="水裹·汤泉(五角场万达店)">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>18:30</time><span class="dot"></span>
+                <div><h3>关山路美食街 · 2026 로컬 야식</h3><p>7월 5일 막 보도된 주민 골목. 小龙虾·동북식 숯불구이. 관광 야시장보다 생활 밀도가 높음.</p><div class="move">약 17:00–02:00</div></div>
+                <button class="copy" data-copy="关山路美食街">고덕 복사</button>
+              </div>
+            </div>
+            <div class="truth"><strong>드론 성공률 올리기:</strong> 오늘이 아니라 첫날 호텔에서 美团 +82 OTP를 미리 시험. 안 되면 프런트에 “我想体验美团无人机外卖，但没有中国手机号。可以帮我下单吗？我用支付宝付钱。”을 보여주고 주문 도움을 받는다.</div>
+          </div>
+          <aside class="day-side">
+            <div class="options">
+              <div class="option selected" tabindex="0"><span class="letter">A</span><div><h4>FULL FUTURE · 본선</h4><p>AP → Drone → 水裹 → 关山路.</p></div><span class="price">¥900–1,200<br>2인</span></div>
+              <div class="option" tabindex="0"><span class="letter">B</span><div><h4>SKYLINE SWITCH</h4><p>드론 후 탕취안 대신 上海之巅+페리.</p></div><span class="price">¥360<br>2인 입장</span></div>
+              <div class="option" tabindex="0"><span class="letter">C</span><div><h4>CREATOR SOCIAL</h4><p>탕취안 17:30 탈출 → Inkwell 19:00.</p></div><span class="price">무료<br>음료 1잔</span></div>
+            </div>
+            <div class="field-mission"><span class="num">03</span><div><h3>오늘의 여행 미션</h3><p>드론 주문이 막히면 현지인에게 도움을 청해 성공시키기. 배송보다 그 한 번의 부탁이 더 중국 여행다운 장면이다.</p></div></div>
+            <div class="info-block red">
+              <h3>AP PLAZA · 사지 말 것</h3>
+              <p>USB·SD카드·보조배터리·이어폰. 용량/정품 사기가 많고 3C 없는 보조배터리는 국내선에서 압수 위험. 비밀창고·선입금·여권 맡기기도 금지.</p>
+            </div>
+            <div class="source-row">
+              <a href="https://www.smartshanghai.com/venue/4735/AP_Plaza_shanghai" target="_blank" rel="noreferrer">AP VERIFIED</a>
+              <a href="https://www.shyp.gov.cn/shypq/xwzx-bmdt/20240717/459502.html" target="_blank" rel="noreferrer">DRONE OFFICIAL</a>
+              <a href="https://www.jfdaily.com/sgh/detail?id=4015503" target="_blank" rel="noreferrer">关山路 LIVE</a>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="day-panel" data-day-panel="14">
+        <div class="section-head">
+          <h2>TWO <em>SHANGHAIS</em></h2>
+          <div class="meta">TUESDAY<br>06:30—23:00</div>
+        </div>
+        <p class="thesis">관광지는 가장 관광객답지 않은 시간과 이동법으로 먹는다. <mark>아침엔 빈 와이탄, 밤엔 2위안 페리</mark>. 그 사이에는 주민의 상하이가 있다.</p>
+        <div class="weather-switch"><span>HEAT MODE · 최고 37°C 예보</span><button type="button" class="storm-toggle on" data-target="storm14">ON</button></div>
+        <div class="storm-note show" id="storm14"><strong>폭염 규칙:</strong> 11:30–14:30을 호텔 휴식/마사지로 비워둔다. 물·전해질·선크림. 上海之巅은 표를 사기 직전 고층 운량을 눈으로 보고 결정; 구름 속이면 동방명주 역사전시 또는 야경 산책으로 바꾼다.</div>
+        <div class="day-layout">
+          <div>
+            <div class="timeline">
+              <div class="stop key">
+                <time>06:30</time><span class="dot"></span>
+                <div><h3>빈 南京东路 → 外滩 CCD 산책</h3><p>호텔 문을 나서는 순간 시작. 새 카메라로 청소차·첫 출근·강 건너 푸둥을 찍는다.</p><div class="move">도보 1.3km · 관광객보다 도시가 먼저 깨어나는 시간</div></div>
+                <button class="copy" data-copy="外滩">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>07:45</time><span class="dot"></span>
+                <div><h3>大壶春 · 올드 생젠</h3><p>鲜肉生煎 + 小馄饨, ¥20–35/인. 얇고 육즙 많은 신식이 아니라 발효 두꺼운 피.</p><div class="move">四川中路136号 · 07:30–19:30</div></div>
+                <button class="copy" data-copy="大壶春(四川中路店)">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>09:00</time><span class="dot"></span>
+                <div><h3>豫园 · 문 열 때 들어가기</h3><p>정원부터 보고 城隍庙 상점은 나중. 10:30 전 빠져나와 주변 골목을 걷는다.</p></div>
+                <button class="copy" data-copy="豫园">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>11:15</time><span class="dot"></span>
+                <div><h3>鲜得来 · 排骨年糕</h3><p>현재 주소 宁海东路290–292号. 옛 주소는 폐점. 排骨年糕 + 单档汤/双档汤, 약 ¥31/인.</p></div>
+                <button class="copy" data-copy="鲜得来排骨年糕(云南南路总店)">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>12:15</time><span class="dot"></span>
+                <div><h3>호텔 냉각 / 康道天地 마사지</h3><p>Radisson 맞은편 U479 10F. 60분 Klook 약 ¥143, 현장 평균 ¥214. 편의·실패확률 최우선.</p></div>
+                <button class="copy" data-copy="康道天地(南京东路步行街店)">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>14:40</time><span class="dot"></span>
+                <div><h3>新天地 → 复兴公园 → 进贤路</h3><p>중공일대회 옛터에서 시작해 신천지 상업구를 짧게 통과하고, 생활 골목과 공원으로 빠진다.</p></div>
+                <button class="copy" data-copy="中国共产党第一次全国代表大会会址">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>16:50</time><span class="dot"></span>
+                <div><h3>兰心餐厅 · 17시 첫 턴</h3><p>예약 없는 작은 본방집. 2인이면 红烧肉 + 酱爆猪肝 + 채소 하나. ¥100–140/인.</p></div>
+                <button class="copy" data-copy="兰心餐厅(进贤路店)">고덕 복사</button>
+              </div>
+              <div class="stop key">
+                <time>18:20</time><span class="dot"></span>
+                <div><h3>上海之巅 · 118F</h3><p>546m, 55초 엘리베이터. 18:40 전후 입장해 낮→일몰→야경 세 장면을 한 번에.</p><div class="move">¥180 전후 · 구름 상태 보고 현장 결제</div></div>
+                <button class="copy" data-copy="上海之巅观光厅">고덕 복사</button>
+              </div>
+              <div class="stop key">
+                <time>20:25</time><span class="dot"></span>
+                <div><h3>东方明珠 아래 → 2위안 페리</h3><p>타워는 밖에서 올려다보고 东昌路渡口→金陵东路渡口. 15분 간격, 공식 22:00까지이나 강풍 시 중단.</p></div>
+                <button class="copy" data-copy="东昌路渡口">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>21:20</time><span class="dot"></span>
+                <div><h3>外滩 → 南京东路 야간 귀환</h3><p>아침에 본 장면을 반대편 밤으로 닫는다. 호텔이 난징루 한가운데라 관광이 아니라 귀갓길.</p></div>
+                <button class="copy" data-copy="上海丽笙精选海仑宾馆">호텔 복사</button>
+              </div>
+            </div>
+          </div>
+          <aside class="day-side">
+            <div class="options">
+              <div class="option selected" tabindex="0"><span class="letter">A</span><div><h4>TWO SHANGHAIS · 본선</h4><p>구도심·조계·마천루·페리 전부.</p></div><span class="price">긴 하루<br>낮잠 필수</span></div>
+              <div class="option" tabindex="0"><span class="letter">B</span><div><h4>WORLD’S LARGEST</h4><p>上海天文馆 09:00–16:30. 티켓 잡혔을 때만.</p></div><span class="price">¥30<br>왕복 3h</span></div>
+              <div class="option" tabindex="0"><span class="letter">C</span><div><h4>10,000-PERSON NIGHT</h4><p>泗泾夜市 17:00–23:00. 상하이 토속보다 중국 전역.</p></div><span class="price">¥50–100<br>1인</span></div>
+            </div>
+            <div class="field-mission"><span class="num">04</span><div><h3>오늘의 여행 미션</h3><p>같은 푸둥 스카이라인을 아침 와이탄, 118층, 밤 페리에서 세 번 찍기. 랜드마크가 아니라 시간의 변화를 수집한다.</p></div></div>
+            <div class="info-block lime">
+              <h3>더 로컬한 마사지</h3>
+              <p><strong>双彩虹盲人按摩院</strong>, 永嘉路45号. 발 60분 약 ¥85, 전신 ¥102부터. 인테리어보다 기술, 공동실 가능.</p>
+              <button class="copy" data-copy="双彩虹盲人按摩院">고덕 검색어 복사</button>
+            </div>
+            <div class="source-row">
+              <a href="https://en.shanghaitower.com/shagnhai.html" target="_blank" rel="noreferrer">TOWER OFFICIAL</a>
+              <a href="https://www.meet-in-shanghai.net/cn/traffic/dock-112479/" target="_blank" rel="noreferrer">FERRY OFFICIAL</a>
+              <a href="https://guide.michelin.com/sg/zh_CN/shanghai-municipality/shanghai/restaurant/lan-xin-jinxian-road" target="_blank" rel="noreferrer">LAN XIN</a>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="day-panel" data-day-panel="15">
+        <div class="section-head">
+          <h2>QINGDAO <em>SPRINT</em></h2>
+          <div class="meta">WEDNESDAY<br>07:35—19:30</div>
+        </div>
+        <p class="thesis">칭다오는 두 끼를 우겨 넣는 날이 아니라 <mark>맥주의 기원 한 곳 + 작은 두 입</mark>을 정확히 먹고 비행기를 지키는 날이다.</p>
+        <div class="deadline">
+          <div><b>12:45 이전 출구</b><span>아래 본선 전부 가능</span></div>
+          <div><b>13:15 이후</b><span>박물관 삭제, 양꼬치 한 끼</span></div>
+          <div><b>ETA 17:20+</b><span>시내 포기, 공항 잔류</span></div>
+        </div>
+        <div class="day-layout">
+          <div>
+            <div class="timeline">
+              <div class="stop alert-stop">
+                <time>06:40</time><span class="dot"></span>
+                <div><h3>Radisson → SHA T2</h3><p>출근시간 택시보다 Line 2 직통이 예측 가능. 07:30–07:45 도착 목표.</p><div class="move">南京东路역 → 虹桥2号航站楼 · 45–55분/¥5</div></div>
+                <button class="copy" data-copy="上海虹桥国际机场T2航站楼-出发">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>10:15</time><span class="dot"></span>
+                <div><h3>SC4660 SHA → TAO</h3><p>국내선 보안: 3C 없는 보조배터리 금지. 카메라 여분 배터리는 단락 방지해 기내 휴대.</p></div>
+              </div>
+              <div class="stop">
+                <time>11:55</time><span class="dot"></span>
+                <div><h3>TAO 도착 · 시내 탈출</h3><p>12:20 출구 목표. GTC 3층 동측 网约车上客区에서 DiDi.</p><div class="move">台东 55–75분 · 편도 ¥110–170</div></div>
+                <button class="copy" data-copy="青岛胶东国际机场">고덕 복사</button>
+              </div>
+              <div class="stop">
+                <time>13:30</time><span class="dot"></span>
+                <div><h3>万和春 · 작은 점심</h3><p>排骨米饭를 소량. 박물관 시간을 잡아먹지 않게 25분 상한.</p><div class="move">台东八路66号</div></div>
+                <button class="copy" data-copy="万和春排骨米饭(台东八路店)">고덕 복사</button>
+              </div>
+              <div class="stop key">
+                <time>14:05</time><span class="dot"></span>
+                <div><h3>青岛啤酒博物馆</h3><p>칭다오에서만 가능한 한 곳. 08:30–17:30, 16:30 입장마감. 실명 사전예약 권장.</p><div class="move">登州路56号 · 55분 압축 관람</div></div>
+                <button class="copy" data-copy="青岛啤酒博物馆">고덕 복사</button>
+              </div>
+              <div class="stop key">
+                <time>15:10</time><span class="dot"></span>
+                <div><h3>老烧烤 · 양꼬치와 원장맥주</h3><p>양꼬치 + 구운 해산물 + 原浆 1잔. 이른 저녁으로 40분만.</p><div class="move">大成路41号</div></div>
+                <button class="copy" data-copy="那些年一起吃串的地方·青岛老烧烤(总店)">고덕 복사</button>
+              </div>
+              <div class="stop alert-stop">
+                <time>15:50</time><span class="dot"></span>
+                <div><h3>무조건 공항으로 출발</h3><p>17:00–17:20 TAO 복귀. 국제출발 L4 1–2号门, SC4619 카운터 마감 18:40.</p><div class="move">19:30 출발 · 완충시간 2h10+</div></div>
+                <button class="copy" data-copy="青岛胶东国际机场-国际出发">고덕 복사</button>
+              </div>
+            </div>
+          </div>
+          <aside class="day-side">
+            <div class="options">
+              <div class="option selected" tabindex="0"><span class="letter">A</span><div><h4>BEER ORIGIN · 본선</h4><p>갈비밥 소식 → 박물관 → 양꼬치.</p></div><span class="price">¥400–700<br>2인</span></div>
+              <div class="option" tabindex="0"><span class="letter">B</span><div><h4>LATE ARRIVAL</h4><p>박물관 삭제 → 台东 양꼬치 한 끼와 거리.</p></div><span class="price">15:45 출발</span></div>
+              <div class="option" tabindex="0"><span class="letter">C</span><div><h4>AIRPORT HOLD</h4><p>출구 14:00 이후 또는 귀항 ETA 위험.</p></div><span class="price">비행기 보호</span></div>
+            </div>
+            <div class="field-mission"><span class="num">05</span><div><h3>오늘의 여행 미션</h3><p>무리해서 “봤다”를 늘리지 않기. 칭다오 원장맥주 한 모금과 숯불 냄새 한 장면만 제대로 기억하고 15:50에 떠난다.</p></div></div>
+            <div class="info-block red">
+              <h3>SHA 체크인 때 보여줄 문장</h3>
+              <p>请确认行李直挂首尔，我会在青岛转机期间离开机场。请给我两段登机牌。</p>
+              <button class="copy" data-copy="请确认行李直挂首尔，我会在青岛转机期间离开机场。请给我两段登机牌。">문장 복사</button>
+            </div>
+            <div class="source-row">
+              <a href="https://www.tsingtaomuseum.com/" target="_blank" rel="noreferrer">BEER MUSEUM</a>
+              <a href="https://www.qdairport.com/cms/front/process/180/%E5%87%BA%E5%8F%91" target="_blank" rel="noreferrer">TAO OFFICIAL</a>
+            </div>
+          </aside>
+        </div>
+      </article>
+    </section>
+
+    <section class="view" id="view-eat">
+      <div class="section-head"><h2>EAT <em>RADAR</em></h2><div class="meta">LOCAL FIRST<br>NO LUXURY NEEDED</div></div>
+      <p class="thesis">7월 상하이는 대闸蟹 쇼가 아니라 <mark>기본 돼지고기 소롱포·糟货·냉면·생젠</mark>이다. 아래는 현재 주소와 영업이 확인된 곳만 남겼다.</p>
+      <div class="food-list">
+        <details class="food" open>
+          <summary><span class="dish">小笼包</span><h3>莱莱小笼·乔艾</h3><span class="cost">¥58/인</span></summary>
+          <div class="food-body"><p><b>天津路506号 · Radisson 도보권.</b><br>2026 미쉐린 빕. 鲜肉小笼 + 蟹粉鲜肉小笼 + 鸡鸭血汤. 비싼 순수 게황보다 돼지고기 혼합이 낫다.</p><button class="copy" data-copy="莱莱小笼·乔艾">고덕 복사</button></div>
+        </details>
+        <details class="food">
+          <summary><span class="dish">汤包</span><h3>佳家汤包(黄河路店)</h3><span class="cost">¥39/인</span></summary>
+          <div class="food-body"><p><b>黄河路127号 · 07:30–20:30.</b><br>鲜肉汤包 + 鸡鸭血汤. 유명하지만 기본 메뉴는 여전히 값이 좋다.</p><button class="copy" data-copy="佳家汤包(黄河路店)">고덕 복사</button></div>
+        </details>
+        <details class="food">
+          <summary><span class="dish">生煎</span><h3>大壶春(四川中路店)</h3><span class="cost">¥20–35</span></summary>
+          <div class="food-body"><p><b>四川中路136号 · 07:30–19:30.</b><br>鲜肉生煎 + 小馄饨. 육즙 폭발 신식과 다른 올드 상하이 발효 피.</p><button class="copy" data-copy="大壶春(四川中路店)">고덕 복사</button></div>
+        </details>
+        <details class="food">
+          <summary><span class="dish">麻酱面</span><h3>味香斋(雁荡路店)</h3><span class="cost">¥25–40</span></summary>
+          <div class="food-body"><p><b>雁荡路14号 · 06:30–21:00.</b><br>麻酱拌面 + 牛肉汤. 80년 노포, INS/POTENT 바로 근처.</p><button class="copy" data-copy="味香斋(雁荡路店)">고덕 복사</button></div>
+        </details>
+        <details class="food">
+          <summary><span class="dish">本帮菜</span><h3>兰心餐厅(进贤路店)</h3><span class="cost">¥100–140</span></summary>
+          <div class="food-body"><p><b>进贤路130号 · 11–14 / 17–21.</b><br>2인 红烧肉 + 酱爆猪肝 + 채소. 예약 없이 좁아서 16:50 줄서기.</p><button class="copy" data-copy="兰心餐厅(进贤路店)">고덕 복사</button></div>
+        </details>
+        <details class="food">
+          <summary><span class="dish">夏季糟货</span><h3>光明邨大酒家</h3><span class="cost">포장 추천</span></summary>
+          <div class="food-body"><p><b>淮海中路588号.</b><br>糟鸡·糟毛豆·糟带鱼·鲜肉月饼. 현지에서 먹고, 육류 제품은 한국 반입하지 말 것.</p><button class="copy" data-copy="光明邨大酒家(淮海中路总店)">고덕 복사</button></div>
+        </details>
+        <details class="food">
+          <summary><span class="dish">排骨年糕</span><h3>鲜得来(云南南路总店)</h3><span class="cost">¥31/인</span></summary>
+          <div class="food-body"><p><b>현재 宁海东路290–292号 · 07–22.</b><br>排骨年糕 + 单档汤/双档汤. 2026년 이전 옛 주소는 폐점.</p><button class="copy" data-copy="鲜得来排骨年糕(云南南路总店)">고덕 복사</button></div>
+        </details>
+        <details class="food">
+          <summary><span class="dish">老字号面</span><h3>德兴馆(广东路总店)</h3><span class="cost">로컬 면</span></summary>
+          <div class="food-body"><p><b>广东路471号 · 06–20.</b><br>1878년 창업. 焖蹄面 또는 爆鱼面. Radisson 도보권.</p><button class="copy" data-copy="德兴馆(广东路总店)">고덕 복사</button></div>
+        </details>
+      </div>
+      <div class="grid-2" style="margin-top:24px">
+        <div class="info-block lime"><h3>NIGHT MARKET · SCALE</h3><p><strong>泗泾夜市(三湘商业广场)</strong><br>15:00–24:00. 상하이 최대 노천 야시장, 성수기 수만 명. 상하이 음식보다는 중국 전역 길거리 음식. 시내 왕복 2시간을 지불할 가치가 있을 때만.</p><button class="copy" data-copy="泗泾夜市(三湘商业广场)">고덕 복사</button></div>
+        <div class="info-block"><h3>SOUVENIR · NEAR HOTEL</h3><p><strong>上海市第一食品商店(南京东路旗舰店)</strong><br>09:30–22:00. 大白兔奶糖·老香斋蝴蝶酥/海苔条·沈大成糕团. 원조 国际饭店蝴蝶酥는 줄 20분 이하일 때만.</p><button class="copy" data-copy="上海市第一食品商店(南京东路旗舰店)">고덕 복사</button></div>
+      </div>
+      <div class="truth"><strong>폐점 경고:</strong> 수많은 가이드에 남은 阿娘面馆(思南路36号)은 2026년 4월 공식 폐점. 오래된 블로그보다 위 중국어 상호를 고덕/大众点评에서 당일 한 번 더 확인.</div>
+    </section>
+
+    <section class="view" id="view-field">
+      <div class="section-head"><h2>FIELD <em>KIT</em></h2><div class="meta">COPY · OPEN<br>WORKS OFFLINE</div></div>
+      <p class="thesis">중국 여행 난이도의 80%는 출발 전에 끝난다. 아래 체크와 중국어 검색어만 준비하면 <mark>현지에서는 판단만 하면 된다</mark>.</p>
+      <h3 style="font-family:var(--mono);font-size:12px">PRE-FLIGHT CHECK</h3>
+      <div class="checklist" id="checklist">
+        <label class="check"><input type="checkbox" data-check="alipay"><span>Alipay 여권 실명 + 해외카드 2장 연결</span></label>
+        <label class="check"><input type="checkbox" data-check="wechat"><span>WeChat Pay 백업 + +82 SMS 수신 확인</span></label>
+        <label class="check"><input type="checkbox" data-check="amap"><span>AMap 최신판·영어/한국어, DiDi 호출 경로 확인</span></label>
+        <label class="check"><input type="checkbox" data-check="meituan"><span>美团 설치·+82 OTP를 오늘 미리 시험</span></label>
+        <label class="check"><input type="checkbox" data-check="esim"><span>Google/Instagram 가능 명시된 로밍 eSIM 5–10GB</span></label>
+        <label class="check"><input type="checkbox" data-check="cash"><span>현금 ¥300–500, ¥10/20/50 위주</span></label>
+        <label class="check"><input type="checkbox" data-check="passport"><span>여권 원본 + 항공/호텔 캡처 오프라인 저장</span></label>
+        <label class="check"><input type="checkbox" data-check="ccc"><span>3C 없는 보조배터리 집에 두기</span></label>
+      </div>
+
+      <div class="grid-3">
+        <div class="info-block red"><h3>PAYMENT</h3><p>해외카드 연결 Alipay는 개인 QR/송금에서 실패할 수 있다. 큰 카메라 결제는 1회 ¥200 초과 3% 수수료 가능성 확인. 소액 현금 백업.</p></div>
+        <div class="info-block lime"><h3>TRANSIT</h3><p>두 명이면 DiDi가 대부분 합리적. 공항·비·출퇴근은 지하철이 예측 가능. Shanghai Metro는 Visa/Mastercard 비접촉 결제도 지원.</p></div>
+        <div class="info-block"><h3>DATA</h3><p>한국 SIM은 SMS용 ON·데이터로밍 OFF. 셀룰러 데이터는 eSIM 고정, 데이터 전환 OFF. 현지 SIM/호텔 Wi‑Fi는 방화벽 적용.</p></div>
+      </div>
+
+      <h3 style="font-family:var(--mono);font-size:12px;margin-top:22px">AMAP EXACT SEARCH</h3>
+      <input class="filter" id="mapFilter" type="search" placeholder="장소 또는 중국어 검색…">
+      <div class="map-list" id="mapList">
+        <div class="map-row" data-search="hotel airport 공항 호텔"><span class="tag">AIRPORT</span><span class="term">上海虹桥国际机场T2航站楼-到达</span><button class="copy" data-copy="上海虹桥国际机场T2航站楼-到达">복사</button><button class="amap" data-amap="上海虹桥国际机场T2航站楼-到达">AMAP</button></div>
+        <div class="map-row" data-search="hotel eton 호텔"><span class="tag">HOTEL 1</span><span class="term">上海裕景大饭店</span><button class="copy" data-copy="上海裕景大饭店">복사</button><button class="amap" data-amap="上海裕景大饭店">AMAP</button></div>
+        <div class="map-row" data-search="camera ccd 카메라"><span class="tag">CAMERA</span><span class="term">Sisyphus·西西弗斯相机商店</span><button class="copy" data-copy="Sisyphus·西西弗斯相机商店">복사</button><button class="amap" data-amap="Sisyphus·西西弗斯相机商店">AMAP</button></div>
+        <div class="map-row" data-search="system club 클럽"><span class="tag">SYSTEM</span><span class="term">上海宾馆</span><button class="copy" data-copy="上海宾馆">복사</button><button class="amap" data-amap="上海宾馆">AMAP</button></div>
+        <div class="map-row" data-search="potent club 클럽"><span class="tag">POTENT</span><span class="term">POTENT CLUB</span><button class="copy" data-copy="POTENT CLUB">복사</button><button class="amap" data-amap="POTENT CLUB">AMAP</button></div>
+        <div class="map-row" data-search="ins club 클럽"><span class="tag">INS</span><span class="term">INS新乐园</span><button class="copy" data-copy="INS新乐园">복사</button><button class="amap" data-amap="INS新乐园">AMAP</button></div>
+        <div class="map-row" data-search="spa sauna 사우나"><span class="tag">SPA NEAR</span><span class="term">漾·SPACE汤泉生活</span><button class="copy" data-copy="漾·SPACE汤泉生活">복사</button><button class="amap" data-amap="漾·SPACE汤泉生活">AMAP</button></div>
+        <div class="map-row" data-search="hotel radisson 호텔"><span class="tag">HOTEL 2</span><span class="term">上海丽笙精选海仑宾馆</span><button class="copy" data-copy="上海丽笙精选海仑宾馆">복사</button><button class="amap" data-amap="上海丽笙精选海仑宾馆">AMAP</button></div>
+        <div class="map-row" data-search="fake market 짝퉁 시장"><span class="tag">MARKET</span><span class="term">亚太盛汇购物广场</span><button class="copy" data-copy="亚太盛汇购物广场">복사</button><button class="amap" data-amap="亚太盛汇购物广场">AMAP</button></div>
+        <div class="map-row" data-search="drone delivery 드론"><span class="tag">DRONE</span><span class="term">美团黄兴公园无人机空投柜</span><button class="copy" data-copy="美团黄兴公园无人机空投柜">복사</button><button class="amap" data-amap="美团黄兴公园无人机空投柜">AMAP</button></div>
+        <div class="map-row" data-search="spa sauna 사우나"><span class="tag">MEGA SPA</span><span class="term">水裹·汤泉(五角场万达店)</span><button class="copy" data-copy="水裹·汤泉(五角场万达店)">복사</button><button class="amap" data-amap="水裹·汤泉(五角场万达店)">AMAP</button></div>
+        <div class="map-row" data-search="food street 야식"><span class="tag">NIGHT FOOD</span><span class="term">关山路美食街</span><button class="copy" data-copy="关山路美食街">복사</button><button class="amap" data-amap="关山路美食街">AMAP</button></div>
+        <div class="map-row" data-search="yuyuan garden 예원"><span class="tag">OLD CITY</span><span class="term">豫园</span><button class="copy" data-copy="豫园">복사</button><button class="amap" data-amap="豫园">AMAP</button></div>
+        <div class="map-row" data-search="tower skyline 전망대"><span class="tag">SKYLINE</span><span class="term">上海之巅观光厅</span><button class="copy" data-copy="上海之巅观光厅">복사</button><button class="amap" data-amap="上海之巅观光厅">AMAP</button></div>
+        <div class="map-row" data-search="pearl 동방명주"><span class="tag">PEARL</span><span class="term">东方明珠广播电视塔</span><button class="copy" data-copy="东方明珠广播电视塔">복사</button><button class="amap" data-amap="东方明珠广播电视塔">AMAP</button></div>
+        <div class="map-row" data-search="ferry 페리"><span class="tag">FERRY</span><span class="term">东昌路渡口</span><button class="copy" data-copy="东昌路渡口">복사</button><button class="amap" data-amap="东昌路渡口">AMAP</button></div>
+        <div class="map-row" data-search="massage 마사지"><span class="tag">MASSAGE</span><span class="term">双彩虹盲人按摩院</span><button class="copy" data-copy="双彩虹盲人按摩院">복사</button><button class="amap" data-amap="双彩虹盲人按摩院">AMAP</button></div>
+        <div class="map-row" data-search="night market 야시장"><span class="tag">NIGHT MKT</span><span class="term">泗泾夜市(三湘商业广场)</span><button class="copy" data-copy="泗泾夜市(三湘商业广场)">복사</button><button class="amap" data-amap="泗泾夜市(三湘商业广场)">AMAP</button></div>
+        <div class="map-row" data-search="qingdao airport 칭다오 공항" data-city="青岛"><span class="tag">TAO</span><span class="term">青岛胶东国际机场</span><button class="copy" data-copy="青岛胶东国际机场">복사</button><button class="amap" data-amap="青岛胶东国际机场">AMAP</button></div>
+        <div class="map-row" data-search="beer museum 칭다오 맥주" data-city="青岛"><span class="tag">QINGDAO</span><span class="term">青岛啤酒博物馆</span><button class="copy" data-copy="青岛啤酒博物馆">복사</button><button class="amap" data-amap="青岛啤酒博物馆">AMAP</button></div>
+        <div class="map-row" data-search="qingdao rice 갈비밥 점심" data-city="青岛"><span class="tag">QD LUNCH</span><span class="term">万和春排骨米饭(台东八路店)</span><button class="copy" data-copy="万和春排骨米饭(台东八路店)">복사</button><button class="amap" data-amap="万和春排骨米饭(台东八路店)">AMAP</button></div>
+        <div class="map-row" data-search="qingdao lamb skewer 양꼬치 바비큐" data-city="青岛"><span class="tag">LAMB</span><span class="term">那些年一起吃串的地方·青岛老烧烤(总店)</span><button class="copy" data-copy="那些年一起吃串的地方·青岛老烧烤(总店)">복사</button><button class="amap" data-amap="那些年一起吃串的地方·青岛老烧烤(总店)">AMAP</button></div>
+      </div>
+
+      <h3 style="font-family:var(--mono);font-size:12px;margin-top:28px">SHOW THIS SENTENCE</h3>
+      <div class="phrase"><div><b>식당 QR 주문이 안 돼요.</b><span>我没有中国手机号，不能扫码点单。可以人工点单吗？我用支付宝付款。</span></div><button class="copy" data-copy="我没有中国手机号，不能扫码点单。可以人工点单吗？我用支付宝付款。">복사</button></div>
+      <div class="phrase"><div><b>드론 주문을 도와주세요.</b><span>我想体验美团无人机外卖，但没有中国手机号。可以帮我下单吗？我用支付宝付钱。</span></div><button class="copy" data-copy="我想体验美团无人机外卖，但没有中国手机号。可以帮我下单吗？我用支付宝付钱。">복사</button></div>
+      <div class="phrase"><div><b>카메라 교환기한을 영수증에 써주세요.</b><span>请把型号、序列号和换货期限写在收据上。</span></div><button class="copy" data-copy="请把型号、序列号和换货期限写在收据上。">복사</button></div>
+      <div class="phrase"><div><b>마사지 총액을 먼저 확인할게요.</b><span>请确认总价，不加钟，不加项目，不收其他服务费。</span></div><button class="copy" data-copy="请确认总价，不加钟，不加项目，不收其他服务费。">복사</button></div>
+
+      <div class="safety">
+        <h3>ZERO-AMBIGUITY SAFETY</h3>
+        <p><strong>클럽/약물:</strong> 중국은 바·클럽 현장 검사와 여권 검사가 가능하고, 중국 밖에서의 최근 사용도 양성 시 구금·벌금·추방 문제가 될 수 있다. 어떤 불법 약물도 소지·복용·수락하지 말고, 남이 준 열린 음료도 받지 않는다.</p>
+        <p><strong>친구 사기:</strong> 난징루·인민광장에서 먼저 다가와 “영어 연습/차/학생 미술전”에 초대하면 거절. 친구는 Talkspace·ZUP·클럽처럼 공개된 장소에서 만들기.</p>
+        <p><strong>마사지/택시:</strong> 길거리 호객 마사지와 공항 호객 택시 금지. DiDi 앱 밖 결제 요구도 거절.</p>
+        <p><strong>긴급:</strong> 경찰 110 · 구급 120 · 상하이 시민핫라인 12345 · 여권 원본 상시 소지.</p>
+        <div class="source-row"><a href="https://travel.state.gov/en/international-travel/travel-advisories/china.html" target="_blank" rel="noreferrer">DRUG LAW ADVISORY</a><a href="https://www.caac.gov.cn/XWZX/MHYW/202506/t20250626_227805.html" target="_blank" rel="noreferrer">3C OFFICIAL</a><a href="https://kr.china-embassy.gov.cn/kor/lsfw/lszj/202511/t20251106_11748002.htm" target="_blank" rel="noreferrer">30-DAY VISA FREE</a></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-budget">
+      <div class="section-head"><h2>TRIP <em>BURN RATE</em></h2><div class="meta">LIVE CALCULATOR<br>¥1≈₩222</div></div>
+      <div class="budget-head">
+        <div><span class="label">현지 추가예산</span><div class="grand" id="cnyTotal">¥5,680</div></div>
+        <div class="krw"><span class="label">선결제 포함 총액</span><br><strong id="tripTotal">₩2,513,581</strong></div>
+      </div>
+      <div class="preset-row">
+        <button class="preset" data-preset="lean">LEAN</button>
+        <button class="preset active" data-preset="recommended">RECOMMENDED</button>
+        <button class="preset" data-preset="full">FULL SEND</button>
+      </div>
+      <div class="budget-controls">
+        <div class="budget-row"><label>인원<small>이전 대화 기본 2명</small></label><select id="people"><option value="1">1명</option><option value="2" selected>2명</option><option value="3">3명</option></select><span class="budget-value" id="peopleOut">2 PAX</span></div>
+        <div class="budget-row"><label>선결제<small>항공+숙소 화면 합계</small></label><input id="fixedKrw" type="number" min="0" step="1000" value="1252621"><span class="budget-value">KRW</span></div>
+        <div class="budget-row"><label>교통<small>상하이+칭다오 공유</small></label><input id="transport" type="range" min="400" max="1500" step="50" value="900"><span class="budget-value" id="transportOut">¥900</span></div>
+        <div class="budget-row"><label>식비<small>1인 4일</small></label><input id="food" type="range" min="300" max="1000" step="50" value="600"><span class="budget-value" id="foodOut">¥600/p</span></div>
+        <div class="budget-row"><label>클럽<small>1인 티켓+술</small></label><input id="nightlife" type="range" min="150" max="800" step="10" value="420"><span class="budget-value" id="nightlifeOut">¥420/p</span></div>
+        <div class="budget-row"><label>탕취안<small>1인</small></label><input id="bath" type="range" min="0" max="700" step="20" value="340"><span class="budget-value" id="bathOut">¥340/p</span></div>
+        <div class="budget-row"><label>마사지<small>1인</small></label><input id="massage" type="range" min="0" max="500" step="20" value="100"><span class="budget-value" id="massageOut">¥100/p</span></div>
+        <div class="budget-row"><label>입장권<small>1인 전망대·정원 등</small></label><input id="tickets" type="range" min="0" max="700" step="20" value="280"><span class="budget-value" id="ticketsOut">¥280/p</span></div>
+        <div class="budget-row"><label>빈티지 디카<small>공유 구매</small></label><input id="camera" type="range" min="0" max="2000" step="50" value="600"><span class="budget-value" id="cameraOut">¥600</span></div>
+        <div class="budget-row"><label>쇼핑/기념품<small>공유 상한</small></label><input id="shopping" type="range" min="0" max="2500" step="100" value="500"><span class="budget-value" id="shoppingOut">¥500</span></div>
+        <div class="budget-row"><label>통신/기타<small>eSIM·물·버퍼</small></label><input id="misc" type="range" min="100" max="800" step="50" value="200"><span class="budget-value" id="miscOut">¥200</span></div>
+      </div>
+      <div class="budget-summary">
+        <div><span>현지 CNY</span><b id="sumCny">¥5,680</b></div>
+        <div><span>현지 KRW</span><b id="sumKrw">₩1,260,960</b></div>
+        <div><span>총 여행비</span><b id="sumAll">₩2,513,581</b></div>
+      </div>
+      <div class="receipt">
+        <strong>FIXED RECEIPT</strong><br>
+        항공 ₩783,200 + Eton ₩199,059 + Radisson ₩270,362 = ₩1,252,621.<br>
+        기본 계산은 이전 대화의 2명 기준. 화면의 선결제 금액이 일부 인원분만이라면 “선결제” 입력을 실제 전체 결제액으로 바꿔.
+      </div>
+    </section>
+  </main>
+
+  <div class="fixed-actions">
+    <div class="action-inner">
+      <button class="action" id="primaryAction">오늘 루트 공유 →</button>
+      <button class="action secondary" id="quickCopy">호텔 주소 복사 →</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">복사됨</div>
+
+  <script>
+    (function(){
+      var state={day:localStorage.getItem("sfm-day")||"11",view:localStorage.getItem("sfm-view")||"plan"};
+      var dayMeta={
+        "11":["7.11 SAT","도착과 폭발","上海裕景大饭店"],
+        "12":["7.12 SUN","회복 혹은 연결","上海裕景大饭店"],
+        "13":["7.13 MON","미래 물류의 하루","上海丽笙精选海仑宾馆"],
+        "14":["7.14 TUE","두 개의 상하이","上海丽笙精选海仑宾馆"],
+        "15":["7.15 QD","칭다오 스프린트","青岛胶东国际机场-国际出发"]
+      };
+      var toast=document.getElementById("toast");
+      function showToast(text){
+        toast.textContent=text||"복사됨";
+        toast.classList.add("show");
+        window.clearTimeout(showToast.t);
+        showToast.t=window.setTimeout(function(){toast.classList.remove("show");},1500);
+      }
+      function copyText(text){
+        if(navigator.clipboard&&window.isSecureContext){
+          navigator.clipboard.writeText(text).then(function(){showToast("복사됨 · "+text);});
+        }else{
+          var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();
+          try{document.execCommand("copy");showToast("복사됨 · "+text);}catch(e){window.prompt("복사하세요",text);}
+          t.remove();
+        }
+      }
+      document.addEventListener("click",function(e){
+        var c=e.target.closest("[data-copy]");
+        if(c){copyText(c.getAttribute("data-copy"));return;}
+        var a=e.target.closest("[data-amap]");
+        if(a){
+          var term=a.getAttribute("data-amap");
+          var city=a.closest("[data-city]")?a.closest("[data-city]").getAttribute("data-city"):"上海";
+          var destination="https://uri.amap.com/search?keyword="+encodeURIComponent(term)+"&city="+encodeURIComponent(city)+"&src=shanghai-field-mode&callnative=1";
+          (window.top&&window.top!==window?window.top:window).location.href=destination;
+        }
+      });
+      function activateDay(day,shouldScroll){
+        state.day=day;
+        localStorage.setItem("sfm-day",day);
+        document.querySelectorAll(".day-tab").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-day")===day);});
+        document.querySelectorAll(".day-panel").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-day-panel")===day);});
+        document.getElementById("heroDate").textContent=dayMeta[day][0];
+        document.getElementById("heroTitle").textContent=dayMeta[day][1];
+        document.getElementById("quickCopy").textContent=(day==="15"?"공항":"호텔")+" 주소 복사 →";
+        if(shouldScroll&&state.view!=="plan"){setView("plan");}
+        if(shouldScroll){window.scrollTo({top:0,behavior:"smooth"});}
+      }
+      document.querySelectorAll(".day-tab").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          activateDay(btn.getAttribute("data-day"),true);
+        });
+      });
+      function setView(name){
+        state.view=name;
+        localStorage.setItem("sfm-view",name);
+        document.querySelectorAll(".view-tab").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-view")===name);});
+        document.querySelectorAll(".view").forEach(function(x){x.classList.toggle("active",x.id==="view-"+name);});
+        document.getElementById("primaryAction").textContent=name==="plan"?"오늘 루트 공유 →":name==="budget"?"예산 숫자 복사 →":"현재 화면 인쇄 →";
+      }
+      document.querySelectorAll(".view-tab").forEach(function(btn){btn.addEventListener("click",function(){setView(btn.getAttribute("data-view"));});});
+      document.querySelectorAll(".storm-toggle").forEach(function(btn){
+        var stormKey="sfm-storm-"+btn.getAttribute("data-target");
+        if(localStorage.getItem(stormKey)==="1"){btn.classList.add("on");btn.textContent="ON";document.getElementById(btn.getAttribute("data-target")).classList.add("show");}
+        btn.addEventListener("click",function(){
+          var target=document.getElementById(btn.getAttribute("data-target"));
+          var on=!btn.classList.contains("on");
+          btn.classList.toggle("on",on);btn.textContent=on?"ON":"OFF";target.classList.toggle("show",on);
+          localStorage.setItem(stormKey,on?"1":"0");
+        });
+      });
+      document.querySelectorAll(".options").forEach(function(group){
+        var panel=group.closest(".day-panel");
+        var optionKey="sfm-option-"+(panel?panel.getAttribute("data-day-panel"):"global");
+        var saved=localStorage.getItem(optionKey);
+        if(saved){group.querySelectorAll(".option").forEach(function(x){x.classList.toggle("selected",x.querySelector(".letter").textContent===saved);});}
+        group.querySelectorAll(".option").forEach(function(opt){
+          opt.addEventListener("click",function(){
+            group.querySelectorAll(".option").forEach(function(x){x.classList.remove("selected");});
+            opt.classList.add("selected");
+            var letter=opt.querySelector(".letter").textContent;
+            localStorage.setItem(optionKey,letter);
+            showToast("PLAN "+letter+" · 저장됨");
+          });
+          opt.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();opt.click();}});
+        });
+      });
+      document.getElementById("mapFilter").addEventListener("input",function(){
+        var q=this.value.trim().toLowerCase();
+        document.querySelectorAll(".map-row").forEach(function(row){
+          row.classList.toggle("no-show",q&&((row.textContent+" "+row.getAttribute("data-search")).toLowerCase().indexOf(q)===-1));
+        });
+      });
+      document.querySelectorAll("[data-check]").forEach(function(input){
+        var key="sfm-check-"+input.getAttribute("data-check");
+        input.checked=localStorage.getItem(key)==="1";
+        input.closest(".check").classList.toggle("done",input.checked);
+        input.addEventListener("change",function(){localStorage.setItem(key,input.checked?"1":"0");input.closest(".check").classList.toggle("done",input.checked);});
+      });
+      document.getElementById("quickCopy").addEventListener("click",function(){copyText(dayMeta[state.day][2]);});
+      document.getElementById("primaryAction").addEventListener("click",function(){
+        if(state.view==="plan"){
+          var text="SHANGHAI FIELD MODE "+dayMeta[state.day][0]+" · "+dayMeta[state.day][1]+" · "+location.href;
+          if(navigator.share){navigator.share({title:"SHANGHAI // FIELD MODE",text:text,url:location.href}).catch(function(){});}else{copyText(text);}
+        }else if(state.view==="budget"){copyText(document.getElementById("sumAll").textContent+" total · "+document.getElementById("sumCny").textContent+" local");}
+        else{window.print();}
+      });
+
+      var ids=["transport","food","nightlife","bath","massage","tickets","camera","shopping","misc"];
+      var perPerson=["food","nightlife","bath","massage","tickets"];
+      var presets={
+        lean:{transport:650,food:400,nightlife:260,bath:170,massage:0,tickets:80,camera:350,shopping:100,misc:150},
+        recommended:{transport:900,food:600,nightlife:420,bath:340,massage:100,tickets:280,camera:600,shopping:500,misc:200},
+        full:{transport:1250,food:900,nightlife:700,bath:500,massage:300,tickets:500,camera:1200,shopping:1800,misc:450}
+      };
+      function money(n){return Math.round(n).toLocaleString("ko-KR");}
+      function calc(){
+        var people=parseInt(document.getElementById("people").value,10);
+        var cny=0;
+        ids.forEach(function(id){
+          var v=parseInt(document.getElementById(id).value,10);
+          document.getElementById(id+"Out").textContent="¥"+money(v)+(perPerson.indexOf(id)>-1?"/p":"");
+          cny+=perPerson.indexOf(id)>-1?v*people:v;
+        });
+        var fixed=parseInt(document.getElementById("fixedKrw").value,10)||0;
+        var krw=cny*222,total=fixed+krw;
+        document.getElementById("peopleOut").textContent=people+" PAX";
+        document.getElementById("cnyTotal").textContent="¥"+money(cny);
+        document.getElementById("tripTotal").textContent="₩"+money(total);
+        document.getElementById("sumCny").textContent="¥"+money(cny);
+        document.getElementById("sumKrw").textContent="₩"+money(krw);
+        document.getElementById("sumAll").textContent="₩"+money(total);
+      }
+      ids.concat(["people","fixedKrw"]).forEach(function(id){document.getElementById(id).addEventListener("input",calc);});
+      document.querySelectorAll(".preset").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          var p=presets[btn.getAttribute("data-preset")];
+          Object.keys(p).forEach(function(k){document.getElementById(k).value=p[k];});
+          document.querySelectorAll(".preset").forEach(function(x){x.classList.toggle("active",x===btn);});
+          calc();
+        });
+      });
+      activateDay(state.day,false);
+      setView(state.view);
+      calc();
+    })();
+  </script>
+</body>
+</html>
